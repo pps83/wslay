@@ -464,6 +464,20 @@ void wslay_event_config_set_allowed_rsv_bits(wslay_event_context_ptr ctx,
 void wslay_event_config_set_no_buffering(wslay_event_context_ptr ctx, int val);
 
 /*
+ * Enables or disables the UTF-8 validation of received text messages.
+ * If val is 0, each byte of a text message is checked and an invalid
+ * message closes the connection with
+ * WSLAY_CODE_INVALID_FRAME_PAYLOAD_DATA. If val is 1, text messages
+ * are passed to the application unchecked; an application that parses
+ * the text anyway does not need the check. The reason of a close frame
+ * is always checked.
+ *
+ * The validation is enabled by default.
+ */
+void wslay_event_config_set_no_utf8_validation(wslay_event_context_ptr ctx,
+                                               int val);
+
+/*
  * Sets maximum length of a message that can be received. The length
  * of message is checked by wslay_event_recv() function. If the length
  * of a message is larger than this value, reading operation is

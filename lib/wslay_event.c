@@ -496,6 +496,11 @@ static int wslay_event_config_get_no_buffering(wslay_event_context_ptr ctx) {
   return (ctx->config & WSLAY_CONFIG_NO_BUFFERING) > 0;
 }
 
+static int
+wslay_event_config_get_no_utf8_validation(wslay_event_context_ptr ctx) {
+  return (ctx->config & WSLAY_CONFIG_NO_UTF8_VALIDATION) > 0;
+}
+
 int wslay_event_recv(wslay_event_context_ptr ctx) {
   struct wslay_frame_iocb iocb;
   ptrdiff_t r;
@@ -568,7 +573,8 @@ int wslay_event_recv(wslay_event_context_ptr ctx) {
       }
       /* If RSV1 bit is set then it is too early for utf-8 validation */
       if ((!wslay_get_rsv1(ctx->imsg->rsv) &&
-           ctx->imsg->opcode == WSLAY_TEXT_FRAME) ||
+           ctx->imsg->opcode == WSLAY_TEXT_FRAME &&
+           !wslay_event_config_get_no_utf8_validation(ctx)) ||
           ctx->imsg->opcode == WSLAY_CONNECTION_CLOSE) {
         size_t i;
         if (ctx->imsg->opcode == WSLAY_CONNECTION_CLOSE) {
@@ -1057,6 +1063,15 @@ void wslay_event_config_set_no_buffering(wslay_event_context_ptr ctx, int val) {
     ctx->config |= WSLAY_CONFIG_NO_BUFFERING;
   } else {
     ctx->config &= (uint32_t)~WSLAY_CONFIG_NO_BUFFERING;
+  }
+}
+
+void wslay_event_config_set_no_utf8_validation(wslay_event_context_ptr ctx,
+                                               int val) {
+  if (val) {
+    ctx->config |= WSLAY_CONFIG_NO_UTF8_VALIDATION;
+  } else {
+    ctx->config &= (uint32_t)~WSLAY_CONFIG_NO_UTF8_VALIDATION;
   }
 }
 

@@ -75,7 +75,10 @@ enum wslay_event_close_status {
   WSLAY_CLOSE_SENT = 1 << 2
 };
 
-enum wslay_event_config { WSLAY_CONFIG_NO_BUFFERING = 1 << 0 };
+enum wslay_event_config {
+  WSLAY_CONFIG_NO_BUFFERING = 1 << 0,
+  WSLAY_CONFIG_NO_UTF8_VALIDATION = 1 << 1
+};
 
 struct wslay_event_context {
   /* config status, bitwise OR of enum wslay_event_config values*/
