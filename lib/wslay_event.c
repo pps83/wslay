@@ -577,8 +577,9 @@ int wslay_event_recv(wslay_event_context_ptr ctx) {
            !wslay_event_config_get_no_utf8_validation(ctx)) ||
           ctx->imsg->opcode == WSLAY_CONNECTION_CLOSE) {
         size_t i;
-        if (ctx->imsg->opcode == WSLAY_CONNECTION_CLOSE) {
-          i = 2;
+        if (ctx->imsg->opcode == WSLAY_CONNECTION_CLOSE && ctx->ipayloadoff < 2) {
+          /* The status code may come in an earlier read than the reason */
+          i = (size_t)(2 - ctx->ipayloadoff);
         } else {
           i = 0;
         }
